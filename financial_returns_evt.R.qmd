@@ -1,0 +1,1003 @@
+```{r}
+# order statistics
+n <-10
+chisqcdf <- function(x) {
+  pchisq(x, df = 2)
+}
+
+chisqpdf <- function(x) {
+  dchisq(x, df = 2)
+}
+
+orderstatsneeded <- c(2:3)
+
+orderstatpdf <- function(k,x) {
+  k * choose(n,k) * chisqcdf(x)^(k-1) * chisqpdf(x) * (1-chisqcdf(x))^(n-k)
+}
+
+curve(chisqpdf(x), col = 'black', xlim = c(0,10), ylim = c(0,2))
+for (k in orderstatsneeded) {
+  curve(orderstatpdf(k,x), col = 'red', add = TRUE)
+}
+
+
+```
+
+```{r}
+
+#order stat
+
+chisqsamp <- function(n) {
+  samples <- rchisq(n, 5)
+  minobs <- min(samples)
+}
+
+chisqpdf <- function(x) {
+  dchisq(x, 5)
+}
+
+chisqcdf <- function(x) {
+  pchisq(x, 5)
+}
+
+minorderstat <- function(x) {
+  25 * chisqpdf(x) * (1-chisqcdf(x))^24
+}
+
+data <- replicate(20000, chisqsamp(25))
+
+lower <- min(c(data))
+upper <- max(c(data))
+
+hist(data, xlim = c(lower, upper), main = 'observations', probability = TRUE)
+curve(minorderstat(x), col = 'red', add = TRUE)
+
+summary(data)
+var(data)
+sd(data)
+
+
+```
+
+
+```{r}
+# estimator
+distri <- function(n) {
+  Y <- rexp(n, 2.5)
+  X <- 1 - exp(-Y)
+  return(X)
+}
+
+estmm <- function(x) {
+  statmm <- (1/x) - 1
+  return(statmm)
+}
+
+estmq <- function(m) {
+  statmq <- log(0.5)/log(1-m)
+  return(statmq)
+}
+
+
+nreps <- 1000
+size <- 25
+
+datamm <- replicate(nreps, estmm(mean(distri(size))))
+datamq <- replicate(nreps, estmq(median(distri(size))))
+
+lower <- min(c(datamm, datamq))
+upper <- max(c(datamm, datamq))
+
+hist(datamm, xlim = c(lower, upper), main = 'MM estimator for parameter',
+     ylab = 'parameter values', xlab = 'observations')
+
+hist(datamq, xlim = c(lower, upper), main = 'MQ estimator for parameter',
+     ylab = 'parameter values', xlab = 'observations')
+
+msefunc <- function(x) {
+  mse <- mean((2.5 - x)^2)
+  return(mse)
+}
+
+msefunc(datamm)
+msefunc(datamq)
+
+```
+```{r}
+
+# CI lab 5
+
+prop.test(x=23, n=3000, conf.level = 0.95, correct = FALSE)
+binom.test(x = 23, n=3000, conf.level = 0.95)
+
+c <- qnorm(0.975)
+n <- 30
+mew.hat <- 5
+sdknown <- 3
+ci_z <- mew.hat + c(-1,1) * c * (sdknown / sqrt(n))
+ci_z
+
+samples <- rnorm(20, 3, 2)
+samples2 <- rnorm(30,4, 2.8)
+t.test(samples, alternative = 'two.sided')
+
+var.test(samples, samples2, alternative = 'two.sided')
+
+data1 <- rnorm(30, 2, 1)
+s_sq <- var(data1)
+df <- length(data1) - 1
+err1 <- 0.05
+lowerchi <- qchisq(err1/2, df)
+upperchi <- qchisq(1- err1/2, df)
+ci_upper <- (29 * s_sq)/lowerchi
+ci_lower <- (29 * s_sq)/upperchi
+ci_lower
+ci_upper
+1>=ci_lower & 1<=ci_upper
+
+# hypothesis testing
+
+statistic <- function(n) {
+  testsamples <- rnorm(n, 0, 2)
+  xbar <- mean(testsamples)
+  s <- sd(testsamples)
+  sqrtn <- sqrt(length(testsamples))
+  stat <- xbar / (s/sqrtn)
+  return(stat)
+}
+
+data <- replicate(1000, statistic(20))
+
+empiricalalpha <- sum(data <= -1.96) / length(data)
+empiricalalpha
+
+
+
+```
+```{r}
+
+#hypothesis
+
+x <- c(13.2, 11.8, 12.5, 14.1,
+       10.9, 12.7, 13.5, 11.4,
+       12.9, 14.0, 11.6, 12.3,
+       13.1, 10.8, 12.6, 13.7)
+
+test1 <- t.test(x, mu = 12, alternative = 'two.sided',
+       conf.level = 0.95)
+test1
+test$p.value
+
+A <- c(102, 98, 105, 110, 97, 101, 108, 99)
+B <- c(95, 91, 100, 96, 89, 94, 98, 92)
+
+test2 <- t.test(A, B, alternative = 'two.sided', conf.level = 0.95,
+         var.equal = TRUE)
+
+test2$p.value
+test2
+
+test3 <- binom.test(x = 51, n = 100, p = 0.4, 
+                    alternative = 'greater', conf.level = 0.95)
+test3$p.value
+
+
+A <- c(1.2, -0.8, 2.1, -1.5, 0.4, 1.8,
+       -0.3, 2.5, -1.1, 0.7, 1.4, -0.6)
+
+B <- c(0.4, -0.3, 0.6, -0.5, 0.2, 0.1,
+       -0.4, 0.5, -0.2, 0.3, -0.1, 0.4)
+
+test4 <- var.test(A, B, var.equal = FALSE, alternative = 'two.sided',
+         ratio = 1)
+test4
+test4$p.value
+
+
+```
+
+```{r}
+#regression
+
+study <- c(2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12)
+score <- c(48, 53, 55, 61, 59, 65, 68, 72, 75, 78, 84, 86)
+
+m1 <- lm(score ~ study)
+summary(m1)
+plot(study, score, col = 'black', main = 'study vs score',
+     pch = 3)
+abline(m1, col = 'red')
+coef(m1)
+confint(m1)
+names(m1)
+plot(m1, 1:2)
+
+predictor1 <- data.frame(study=c(7,15))
+predict(m1, predictor1, interval = 'confidence')
+predict(m1, predictor1, interval = 'prediction')
+
+
+x <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 12)
+y <- c(14, 17, 19, 23, 25, 28, 30, 34, 35, 41)
+
+model <- lm(y ~ x)
+summary(model)
+model$coefficients
+coef(summary(model)) 
+cor(study,score)
+
+
+bstat <- (8.857143 - 3)/0.43287879
+c <- qt(0.975,8)
+bstat >= -c & bstat <= c
+
+```
+
+```{r}
+# one way anova
+
+data <- InsectSprays
+types <- factor(data[,2])
+observation <- data[,1]
+table(types)
+
+model1 <- lm(observation ~ types)
+anova(model1)
+resid <- model1$residuals
+qqnorm(resid, main = "residual normality under non transformed obs")
+qqline(resid)
+
+boxplot(observation ~ types, col = 'grey', 
+        main = "distribution of different spray types on insect")
+sqrtobs <- sqrt(observation)
+model1sqrt <- lm(sqrtobs ~ types)
+anova(model1sqrt)
+boxplot(sqrtobs ~ types, col = 'grey',
+        main = "sqrt obs vs insect spray type")
+qqnorm(model1sqrt$residuals, main = "residual normality under sqrt obs")
+qqline(model1sqrt$residuals)
+
+
+```
+```{r}
+# two way anova
+
+data2 <- ToothGrowth
+length <- data2[,1]
+dose <- factor(data2[,3])
+delivery <- factor(data2[,2])
+twowaymodel <- lm(length ~ dose + delivery)
+anova(twowaymodel)
+
+with(data2, interaction.plot(dose, delivery, length, 
+                             col = 'grey'))
+
+
+twowaywgamma <- lm(length ~ dose * delivery)
+anova(twowaywgamma)
+
+
+```
+```{r}
+
+x <- c(18.2, 17.4, 19.1, 16.8, 18.7, 17.9,
+       20.1, 16.5, 18.4, 17.2, 19.3, 18.0)
+n <- length(x)
+signtest <- binom.test(6, 11, alternative = 'two.sided')
+signtest
+# assume that X ~ F is following a continous distribution 
+
+A <- c(24, 28, 31, 26, 35, 29, 27, 45, 30)
+B <- c(19, 22, 24, 20, 25, 21, 23, 22, 26)
+
+wilcox.test(A,B, exact = TRUE, correct = TRUE)
+
+# goodness of fit test
+
+obs <- c(85, 57, 39, 19)
+fitting <- chisq.test(obs, p = c(0.4,0.3,0.2,0.1))
+fitting$expected
+fitting
+
+x.raw <- c(72,28,54,46,66,34)
+X <- matrix(x.raw, nrow = 3, ncol = 2,
+            byrow = TRUE)
+contingencytest <- chisq.test(X)
+contingencytest$expected
+contingencytest
+
+difference <- c(3, -2, 5, 1, 4, 0, 2, -1, 6, 3)
+ranksign <- wilcox.test(difference, alternative = 'two.sided',
+            mu = 0)
+ranksign
+
+
+```
+
+
+```{r}
+weightdata <- read.table("ProdAB.txt", header = TRUE)
+apartmentdata <- read.csv("Apartment.csv")
+
+
+productA <- weightdata[, 1]
+productB <- weightdata[, 2]
+summary(productA)
+
+# CI
+
+var.test(productA, productB, equal = FALSE,
+         conf.level = 0.95) 
+
+t.test(productA, productB, alternative = 'less',
+       conf.level = 0.95)
+
+2*(pt(2,9, lower.tail = FALSE))
+
+size <- apartmentdata[,1]
+price <- apartmentdata[,2]
+
+cor(size,price)
+
+modelpredictor <- lm(price ~ size, data = apartmentdata)
+summary(modelpredictor)
+coef(summary(modelpredictor))
+confint(modelpredictor)
+modelpredictor$residuals
+errorsparam <- sigma(modelpredictor)^2
+errorsparam
+
+# predictions
+
+predictors <- data.frame(size = 80)
+predict(modelpredictor, predictors, interval = 'prediction')
+
+c_lower <- qchisq(0.05, df = 18)
+c_upper <- qchisq(0.95, df = 18)
+
+CI_lower <- (18 * 25.48^2) / c_upper
+CI_upper <- (18 * 25.48^2) / c_lower
+
+c(CI_lower, CI_upper)
+```
+
+```{r}
+
+iqdataextract <- read.table("IQ-3.txt", header = TRUE)
+treegrowthdataextract <- read.table("treegrowth-2.txt", header = TRUE)
+
+iqdata <- iqdataextract[,1]
+agedata <- treegrowthdataextract[,1]
+areadata <- treegrowthdataextract[,2]
+
+summary(iqdata)
+
+t.test(iqdata, conf.level = 0.95, data = iqdataextract)
+
+n <- length(iqdata)
+indicators <- sum(iqdata > 100)
+p_hat <- indicators / n
+quant <- qnorm(0.975)
+
+CI <- p_hat + c(-1,1) * quant * sqrt(p_hat * (1-p_hat) / n)
+CI
+
+prop.test(indicators, n, conf.level = 0.95)
+
+m1 <- lm(areadata ~ agedata, data = treegrowthdataextract)
+summary(m1)
+sigma_sq <- sigma(m1)^2
+sigma_sq
+coef(summary(m1))
+
+confint(m1, conf.level = 0.95)
+
+x <- data.frame(agedata = c(3,5))
+predict(m1, x, interval = 'confidence', level = 0.90)
+
+mean(agedata)
+plot(m1, 1:2)
+
+
+anova(m1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+```
+
+
+
+
+```{r}
+
+# descriptive statistical analysis of NASDAQ 5 year returns
+
+nasdaq <- read.csv("SP500.csv")
+returns_unadj <- nasdaq[,5]
+returns <- na.omit(returns_unadj)
+var(returns, na.rm = TRUE)
+lnreturn <- log(returns)
+summary(returns)
+
+# QQ normal plot of returns and log returns
+
+qqnorm(lnreturn,
+       main = "Log Returns QQ Normal Plot")
+qqline(lnreturn, col = 'red')
+qqnorm(returns,
+       main = "Returns QQ Normal Plot")
+qqline(returns, col = 'red')
+
+ecdf1 <- ecdf(returns)
+plot(ecdf1, main = "Empirical CDF by indicator definition of NASDAQ returns",
+     col = 'red')
+
+# EV Gumble QQ plot 
+
+Quantfunc_Gumb <- function(p) {
+  -log(-log(p))
+}
+p_gumb <- (1:1204)/1205
+x <- Quantfunc_Gumb(p_gumb)
+y <- sort(returns)
+plot(x,y, xlab = "Theoretical quantiles of Gumble",
+     ylab = "Sample quantiles of Returns",
+     main = "EV QQ plot")
+gumble_fit <- lm(y ~ x)
+abline(gumble_fit)
+
+# Goodness of fit testing
+
+# H0: Ri ~ N(mu.hat, sigma.hat), H1: not H0 at 5% significance
+
+mew_return <- mean(returns, na.rm = TRUE)
+sd_return <- sd(returns, na.rm = TRUE)
+
+norm_bins <- qnorm(seq(0,1, length.out = 11),
+                    mean = mew_return, sd = sd_return)
+observed <- hist(returns, breaks = norm_bins,
+                 plot = FALSE)$counts
+
+normdistn_return_gof_test <- chisq.test(observed, p = rep(0.1,10))
+
+return_normality_gofpval <- pchisq(normdistn_return_gof_test$statistic, df = 7, lower.tail = FALSE)
+
+# Goodness of fit testing 
+
+# H0: log(Ri) ~ N(mu.hat, sigma.hat), H1: not H0 at 5% significance
+
+mew_lnreturn <- mean(lnreturn, na.rm = TRUE)
+sd_lnreturn <- sd(lnreturn, na.rm = TRUE)
+
+normdistn_bins <- qnorm(seq(0,1, length.out = 11),
+                    mean = mew_lnreturn, sd = sd_lnreturn)
+observed_ln <- hist(lnreturn, breaks = normdistn_bins,
+                 plot = FALSE)$counts
+
+lnreturns_norm_gof_test <- chisq.test(observed_ln, p = rep(0.1,10))
+
+lnreturn_normality_gofpval <- pchisq(lnreturns_norm_gof_test$statistic, df = 7, lower.tail = FALSE)
+
+cat("\n--- Goodness of Fit test for return normality by MLE fitting ---\n")
+cat("P value of fitting returns to MLE fitted normal returns is", return_normality_gofpval)
+
+cat("\n--- Goodness of Fit test for log return normality by MLE fitting ---\n")
+cat("P value of fitting returns to MLE fitted normal returns is", lnreturn_normality_gofpval)
+
+
+# Computing non closed form MLE of student t distribution with return data
+
+x <- returns 
+
+t_neg.llk <- function(theta,x) {
+  
+  mu <- theta[1]
+  sigma <- theta[2]
+  df <- theta[3]
+  
+  n <- length(x)
+  
+  scorefunc <- -n * lgamma((df + 1)/2) + n * lgamma(df/2) +
+    (n/2) * log(df * pi) + n * log(sigma) + 
+    ((df + 1)/2) * sum(log(1 + (1/df) * ((x - mu)/sigma)^2))
+  
+  return(scorefunc)
+}
+
+fit_t <- optim(c(mean(x), sd(x), 10), 
+             t_neg.llk, x = x,
+             method = "L-BFGS-B",
+  lower = c(-Inf, 1e-8, 1e-5),
+  upper = c(Inf, Inf, 100),
+  hessian = TRUE
+  )
+
+mu.hat <- fit_t$par[1]
+sigma.hat <- fit_t$par[2]
+df.hat <- fit_t$par[3]
+
+cat("\n--- Numerical MLE for student t distribution applied to NASDAQ 5 year returns ---\n")
+cat("Estimated mean is", mu.hat)
+cat("Estimated sigma  is", sigma.hat)
+cat("Estimated degrees of freedom is", df.hat)
+
+# Goodness of fit testing for returns following student t distribution
+
+# H0: Ri ~ t(df.hat), H1: not H0 at 5% significance
+
+
+tdistn_bins <- qt(seq(0,1, length.out = 11),
+                    df = df.hat) * sigma.hat + mu.hat
+observed3 <- hist(returns, breaks = tdistn_bins,
+                 plot = FALSE)$counts
+
+tdistn_gof_fit_test <- chisq.test(observed3, p = rep(0.1,10))
+
+t_return_gofpval <- pchisq(tdistn_gof_fit_test$statistic, df = 6, lower.tail = FALSE)
+
+cat("\n--- Goodness of Fit test for return following Student t distribution by MLE fitting ---\n")
+cat("P value of fitting returns to MLE fitted normal returns is", t_return_gofpval)
+
+
+# QQ plot of fitted student t distribution 
+
+Quantfunc_t <- function(p,mu,sigma,df) {
+  theoretical_quantiles <- qt(p, df)*sigma + mu
+  return(theoretical_quantiles)
+}
+
+p_student <- (1:1204)/1205
+x <- Quantfunc_t(p_student, mu.hat, sigma.hat,
+                 df.hat)
+y <- sort(returns)
+plot(x,y, main = "return QQ student t fitted plot",
+     xlab = "Theoretical quantiles of MLE fitting",
+     ylab = "Sample quantiles")
+student_fit <- lm(y ~ x)
+abline(student_fit, col = 'red')
+
+plot(student_fit, 1:2,
+     main = "Return Student t fitting QQ OLS Diagnosis")
+
+# Quantifying uncertainty of values estimated
+
+# t test on mean 
+
+t.test_mean <- t.test(returns, conf.level = 0.95,
+                      altnerative = 'two sided')
+t.test_mean
+
+# Standard Deviation confidence interval - 95% Confidence Level
+
+chi_upper <- qchisq(0.975, df = 1203, 
+                    lower.tail = TRUE)
+chi_lower <- qchisq(0.025, df = 1203, lower.tail = TRUE)
+lower_ci_variance <- ((length(returns) - 1) * var(returns)) /chi_upper
+upper_ci_variance <- ((length(returns) - 1) * var(returns)) /chi_lower
+
+cat(sprintf(
+  "\n95%% Confidence Interval for Population Standard Deviation:\n[%.8f, %.8f]\n",
+  sqrt(lower_ci_variance),
+  sqrt(upper_ci_variance)
+))
+
+# Median Confidence Interval for fitted distribution - 95% Confidence level (Asymptotic - non bootstrapped)
+
+med_density <- dt(x = 0, df = df.hat) / sigma.hat
+avar_median_student <- 1 / ((4 * length(returns)) * med_density^2)
+ase_median_student <- sqrt(avar_median_student)
+int_5sig <- qnorm(0.975)
+
+CI_median <- mu.hat + c(-1,1) * int_5sig * ase_median_student
+
+cat("Median of fitted student t distribution:", round(mu.hat, 6), "\n")
+cat("Sample Median:", round(median(returns), 6), "\n")
+cat("Standard Error of fitted distribution:", round(sqrt(avar_median_student), 6), "\n")
+cat("95% Confidence Interval:", CI_median)
+
+# MLE method student t parameters confidence intervals and uncertainty by Hessian 
+
+Hessian_est <- fit_t$hessian 
+cov_matrix_est <- solve(Hessian_est)            # inverses matrix 
+se_t_parameters <- sqrt(diag(cov_matrix_est))
+
+mu_hat_se <- se_t_parameters[1]
+sigma_hat_se <- se_t_parameters[2]
+df_hat_se <- se_t_parameters[3]
+
+cat(sprintf(
+  "\n95%% Confidence Intervals for Student t Parameters by MLE:\n
+Degrees of Freedom: [%.8f, %.8f]
+Mu:                [%.8f, %.8f]
+Sigma:             [%.8f, %.8f]\n",
+  df.hat - int_5sig * df_hat_se,
+  df.hat + int_5sig * df_hat_se,
+  mu.hat - int_5sig * mu_hat_se,
+  mu.hat + int_5sig * mu_hat_se,
+  sigma.hat - int_5sig * sigma_hat_se,
+  sigma.hat + int_5sig * sigma_hat_se
+))
+
+
+# ============================================================
+# EXTREME VALUE THEORY AND GENERALISED PARETO DISTRIBUTION
+# ============================================================
+
+# Data wrangling
+
+na_neg_ninety_var_losses <- nasdaq[,7]
+neg_ninety_var_losses <- na.omit(na_neg_ninety_var_losses)
+ninety_var_losses <- -1 * neg_ninety_var_losses
+exceed_ninety <- ninety_var_losses - min(ninety_var_losses)
+summary(exceed_ninety)
+
+na_neg_ninetyfive_var_losses <- nasdaq[,9]
+neg_ninetyfive_var_losses <- na.omit(na_neg_ninetyfive_var_losses)
+ninetyfive_var_losses <- -1 * neg_ninetyfive_var_losses
+exceed_ninetyfive <- ninetyfive_var_losses - min(ninetyfive_var_losses)
+summary(exceed_ninetyfive)
+
+# MLE optimization for GPD fitting to negative losses exceedences above VaR(0.9)
+
+gpd_neg.llk <- function(theta,x) {
+
+  beta <- theta[1]
+  shape <- theta[2]
+  n <- length(x)
+
+  if (beta <= 0) return(Inf)
+
+  if (any(1 + shape * (x / beta) <= 0)) return(Inf)
+
+  if (abs(shape) < 1e-6) {
+    return(n * log(beta) + sum(x) / beta)
+  }
+
+  scorefunc <- n*log(beta) + (1 + (1/shape)) * 
+    sum(log(1 + shape * (x / beta)))
+
+  return(scorefunc)
+
+}
+
+fit_ninetygpd <- optim(c(mean(exceed_ninety),0.1),
+                       gpd_neg.llk, 
+                       x = exceed_ninety * 100,
+                       method = "L-BFGS-B",
+                       lower = c(1e-8, -2),
+                       upper = c(Inf, 2),
+                       hessian = TRUE)
+
+theta_ninety.hat <- fit_ninetygpd$par
+beta_ninety.hat <- theta_ninety.hat[1] / 100
+shape_ninety.hat <- theta_ninety.hat[2]
+
+fit_ninetyfivegpd <- optim(c(mean(exceed_ninetyfive),0.1),
+                       gpd_neg.llk, 
+                       x = exceed_ninetyfive * 100,
+                       method = "L-BFGS-B",
+                       lower = c(1e-8, -2),
+                       upper = c(Inf, 2),
+                       hessian = TRUE)
+
+theta_ninetyfive.hat <- fit_ninetyfivegpd$par
+beta_ninetyfive.hat <- theta_ninetyfive.hat[1] / 100
+shape_ninetyfive.hat <- theta_ninetyfive.hat[2]
+
+fit_ninetygpd$convergence
+fit_ninetyfivegpd$convergence
+
+cat("\n--- Numerical MLE for GPD distribution applied to NASDAQ 5 year 90% VaR exceedences ---\n")
+cat("Estimated Scale is " , beta_ninety.hat)
+cat("Estimated Shape  is ", shape_ninety.hat)
+
+cat("\n--- Numerical MLE for GPD distribution applied to NASDAQ 5 year 95% VaR exceedences ---\n")
+cat("Estimated Scale is  ", beta_ninetyfive.hat)
+cat("Estimated Shape  is  ", shape_ninetyfive.hat)
+
+# Considering the goodness of GPD fitting to data and descriptive statistics
+
+Quantfunc_GPD <- function(shape, scale, p) {
+  
+   GPD_invcdf <- scale/shape * ((1-p)^(-shape) - 1)
+   return(GPD_invcdf)
+      }
+
+p_ninety <- (1:length(exceed_ninety))/(length(exceed_ninety)+1)
+x_ninety <- Quantfunc_GPD(shape_ninety.hat, beta_ninety.hat, p_ninety)
+y_ninety <- sort(exceed_ninety)
+plot(x_ninety,y_ninety, main = "QQ plot GPD for 90% VaR exceedences, MLE fitted",
+     ylab = "Sample quantiles",
+     xlab = "Theoretical quantiles")
+gpd_ninety_quantilefit <- lm(y_ninety~x_ninety)
+abline(gpd_ninety_quantilefit, col = 'red')
+plot(gpd_ninety_quantilefit, 1:2,
+     main = "90% VaR QQ OLS Diagnosis")
+
+
+p_ninetyfive <- (1:length(exceed_ninetyfive)/
+                   (length(exceed_ninetyfive)+1))
+x_ninetyfive <- Quantfunc_GPD(shape_ninetyfive.hat, beta_ninetyfive.hat, p_ninetyfive)
+y_ninetyfive <- sort(exceed_ninetyfive)
+plot(x_ninetyfive, y_ninetyfive, main = "QQ plot GPD for 95% VaR exceedences, MLE fitted",
+     ylab = "Sample Quantiles",
+     xlab = "Theoretical Quantiles")
+gpd_ninetyfive_fit <- lm(y_ninetyfive~x_ninetyfive)
+abline(gpd_ninetyfive_fit, 
+       col = "red")
+plot(gpd_ninetyfive_fit, 1:2,
+     main = "95% VaR QQ OLS Diagnosis")
+
+
+p <- seq(0,1, length.out = 11)
+gpdninety_bins <- Quantfunc_GPD(shape_ninety.hat, beta_ninety.hat, p)
+observed_ninety_gof <- hist(exceed_ninety, breaks = gpdninety_bins,
+                            plot = FALSE)$counts
+gof_ninety_statistic <- chisq.test(observed_ninety_gof, p = rep(0.1,10))$statistic
+adjusted_ninety_pval <- pchisq(gof_ninety_statistic, 7, lower.tail = FALSE)
+expected_ninetycount <- chisq.test(observed_ninety_gof, p = rep(0.1,10))$expected
+cat("\n--- Goodness of Fit test for 90% VaR exceedence following GPD distribution by MLE fitting ---\n")
+cat("P value of fitting returns to MLE fitted GPD 90% VaR exceedences is", adjusted_ninety_pval)
+cat("Expected count for bins in MLE fitted GPD 90% VaR exceedences are", expected_ninetycount)
+
+gpdninetyfive_bins <- Quantfunc_GPD(shape_ninetyfive.hat, beta_ninetyfive.hat, p)
+observed_ninetyfive_gof <- hist(exceed_ninetyfive, breaks = gpdninetyfive_bins,
+                            plot = FALSE)$counts
+gof_ninetyfive_statistic <- chisq.test(observed_ninetyfive_gof, p = rep(0.1,10))$statistic
+adjusted_ninetyfive_pval <- pchisq(gof_ninetyfive_statistic, 7, lower.tail = FALSE)
+expected_ninetyfivecount <- chisq.test(observed_ninetyfive_gof, p = rep(0.1,10))$expected
+cat("\n--- Goodness of Fit test for 95% VaR exceedence following GPD distribution by MLE fitting ---\n")
+cat("P value of fitting returns to MLE fitted GPD 95% VaR exceedences is", adjusted_ninetyfive_pval)
+cat("Expected count for bins in MLE fitted GPD 95% VaR exceedences are", expected_ninetyfivecount)
+
+
+# Frequentist Uncertainty Quantification
+
+
+t_test_ninety <- t.test(exceed_ninety, alternative = "two.sided",
+                        conf.level = 0.95)
+t_test_ninetyfive <- t.test(exceed_ninetyfive, alternative = "two.sided",
+                        conf.level = 0.95)
+
+t_test_ninety
+t_test_ninetyfive
+
+ninety_hessianest <- fit_ninetygpd$hessian
+ninetyfive_hessianest <- fit_ninetyfivegpd$hessian 
+cov_ninetymatrix <- solve(ninety_hessianest)
+cov_ninetyfivematrix <- solve(ninetyfive_hessianest)
+se_est_ninety <- sqrt(diag(cov_ninetymatrix))
+se_est_ninetyfive <- sqrt(diag(cov_ninetyfivematrix))
+
+betaninety_se <- se_est_ninety[1] / 100
+shapeninety_se <- se_est_ninety[2]
+betaninetyfive_se <- se_est_ninetyfive[1] / 100
+shapeninetyfive_se <- se_est_ninetyfive[2]
+
+cat(sprintf(
+  "\n95%% Confidence Intervals for 90%% VaR Exceedance GPD Parameters by MLE:\n
+Beta:  [%.8f, %.8f]
+Shape: [%.8f, %.8f]\n",
+  beta_ninety.hat - int_5sig * betaninety_se,
+  beta_ninety.hat + int_5sig * betaninety_se,
+  shape_ninety.hat - int_5sig * shapeninety_se,
+  shape_ninety.hat + int_5sig * shapeninety_se
+))
+
+cat(sprintf(
+  "\n95%% Confidence Intervals for 95%% VaR Exceedance GPD Parameters by MLE:\n
+Beta:  [%.8f, %.8f]
+Shape: [%.8f, %.8f]\n",
+  beta_ninetyfive.hat - int_5sig * betaninetyfive_se,
+  beta_ninetyfive.hat + int_5sig * betaninetyfive_se,
+  shape_ninetyfive.hat - int_5sig * shapeninetyfive_se,
+  shape_ninetyfive.hat + int_5sig * shapeninetyfive_se
+))
+
+theory_ninetymed <- (beta_ninety.hat / shape_ninety.hat) * 
+  ((2^shape_ninety.hat) - 1)
+theory_ninetyfivemed <- (beta_ninetyfive.hat / shape_ninetyfive.hat) * 
+  ((2^shape_ninetyfive.hat) - 1)
+
+gpd_den <- function(beta, shape, x) {
+  (1/beta) * (1 + (shape * x)/beta)^((-1/shape)-1)
+}
+ninetymedian_asympse <- sqrt(
+  0.25 / (length(exceed_ninety)*gpd_den(beta_ninety.hat,shape_ninety.hat,theory_ninetymed)^2))
+ninetyfivemedian_asympse <- sqrt(
+  0.25 / (length(exceed_ninetyfive)*gpd_den(beta_ninetyfive.hat,shape_ninetyfive.hat,theory_ninetyfivemed)^2))
+
+ninety_CImedian <- theory_ninetymed + c(-1,1) * int_5sig * ninetymedian_asympse
+ninetyfive_CImedian <- theory_ninetyfivemed + c(-1,1) * int_5sig * ninetyfivemedian_asympse
+
+cat("Median of fitted distribution to 90% VaR exceedences:", round(theory_ninetymed, 6), "\n")
+cat("Empirical Median of 90% VaR exceedences:", round(median(exceed_ninety), 6), "\n")
+cat("Standard Error of Median fitted distribution to 90% VaR exceedences:", round((ninetymedian_asympse), 6), "\n")
+cat("95% Confidence Interval for Median fitted 90% VaR GPD:", ninety_CImedian)
+
+cat("Median of fitted distribution to 95% VaR exceedences:", round(theory_ninetyfivemed, 6), "\n")
+cat("Empirical Median of 95% VaR exceedences:", round(median(exceed_ninetyfive), 6), "\n")
+cat("Standard Error of Median fitted distribution to 95% VaR exceedences:", round((ninetyfivemedian_asympse), 6), "\n")
+cat("95% Confidence Interval for Median fitted 95% VaR GPD:", ninetyfive_CImedian)
+
+# Risk Metrics and Analysis
+
+# Student T modelling for ES and VaR
+
+theoryriskfunc_t <- function(q, mu, df, sig) {
+  
+  tq <- qt(q, df = df)
+  VaR <- -mu + (sig * tq)
+  
+  ES <- -mu + ((sig)/((1-q))) * 
+    ((df + tq^2)/(df - 1)) * dt(tq, df=df)                    # condition df > 1 for finite mean beyond VaR
+  
+  return(
+    c(VaR = VaR, ES = ES)
+    )
+}
+
+t_riskvec1 <- theoryriskfunc_t(
+  q = 0.95,
+  mu = mu.hat,
+  df = df.hat,
+  sig = sigma.hat
+)
+
+t_riskvec2 <- theoryriskfunc_t(
+  q = 0.99,
+  mu = mu.hat,
+  df = df.hat,
+  sig = sigma.hat
+)
+
+cat("\n--- Theoretical VaR and ES by Student T Model for 95% Risk Threshold ---\n")
+cat("Theoretical VaR is  ", t_riskvec1[1])
+cat("Theretical ES is  ", t_riskvec1[2])
+
+cat("\n--- Theoretical VaR and ES by Student T Model for 99% Risk Threshold ---\n")
+cat("Theoretical VaR is  ", t_riskvec2[1])
+cat("Theretical ES is  ", t_riskvec2[2])
+
+
+# Empirical
+
+losses <- -returns
+
+empirical_riskfunc <- function(q, losses) {
+  
+  VaR_hat <- as.numeric(quantile(losses, q))
+  exceedences <- losses[losses > VaR_hat]
+  
+  ES_hat <- mean(exceedences)
+  var_exceedence_hat <- var(exceedences)
+  
+  t_CIquant <- qt(0.975, df = length(exceedences) - 1)
+  
+  CI <- ES_hat + c(-1, 1) * t_CIquant *
+    sqrt(var_exceedence_hat / length(exceedences))
+  
+  cat(sprintf("Empirical VaR %.0f%%: %.6f\n", q * 100, VaR_hat))
+  cat(sprintf("Empirical ES %.0f%%: %.6f\n", q * 100, ES_hat))
+  
+  cat(sprintf("95%% Confidence Interval for ES at %.0f%% VaR: [%.6f, %.6f]\n",
+              q * 100, CI[1], CI[2]))
+
+}
+
+empirical_riskfunc(0.95, losses)
+empirical_riskfunc(0.99, losses)
+
+# GPD modelling for ES and VaR
+
+emp_VaR_ninety <- quantile(losses,0.9)
+exceedences_ninety <- length(exceed_ninety)
+n <- length(losses)
+
+binom.test(exceedences_ninety, n, p=0.1, 
+           alternative = c("two.sided"), conf.level = 0.95)
+p_ninety_hat <- binom.test(exceedences_ninety, n, p=0.1, 
+           alternative = c("two.sided"), conf.level = 0.95)$estimate
+
+emp_VaR_ninetyfive <- quantile(losses,0.95)
+exceedences_ninetyfive <- length(exceed_ninetyfive)
+
+binom.test(exceedences_ninetyfive, n, p=0.05, 
+           alternative = c("two.sided"), conf.level = 0.95)
+p_ninetyfive_hat <- binom.test(exceedences_ninetyfive, n, p=0.05, 
+           alternative = c("two.sided"), conf.level = 0.95)$estimate
+
+# Extrapolating 95%, 99% level risk measures using fitted 90%, 95% exceedence GPD model respectively
+
+gpd_riskfunc <- function(q, beta, shape, p, u) {
+  
+  VaR_q <- u + (beta/shape) * ((p/(1-q))^shape - 1)
+  ESq <- u + (beta + (VaR_q - u)) / (1-shape)
+  
+  return (
+    c(VaR = VaR_q, ES = ESq)
+  )
+}
+
+gpd_ninetyfive_risk <- gpd_riskfunc(
+  q = 0.95,
+  beta = beta_ninety.hat,
+  shape = shape_ninety.hat,
+  p = p_ninety_hat,
+  u = emp_VaR_ninety
+)
+
+gpd_ninetynine_risk <- gpd_riskfunc(
+  q = 0.99,
+  beta = beta_ninetyfive.hat,
+  shape = shape_ninetyfive.hat,
+  p = p_ninetyfive_hat,
+  u = emp_VaR_ninetyfive
+)
+
+cat("\n--- Theoretical VaR and ES by GPD exceedence model over 90% VaR for 95% Risk Threshold ---\n")
+cat("Theoretical VaR is  ", gpd_ninetyfive_risk[1])
+cat("Theretical ES is  ", gpd_ninetyfive_risk[2])
+
+cat("\n--- Theoretical VaR and ES by GPD exceedence model over 95% VaR for 99% Risk Threshold ---\n")
+cat("Theoretical VaR is  ", gpd_ninetynine_risk[1])
+cat("Theretical ES is  ", gpd_ninetynine_risk[2])
+
+# Alternative risk metrics using POT analysis
+
+gpd_functions <- function(beta, shape, x) {
+  density <- (1/beta) * (1 + shape*x/beta)^(-1/shape - 1)
+  survival <- (1 + shape*x/beta)^(-1/shape)
+
+  list(
+    density = density,
+    survival = survival
+  )
+}
+
+hazard_func <- function(beta, shape, x) {
+  functions <- gpd_functions(beta, shape, x)
+  hazard <- functions$density / functions$survival
+
+  return(hazard)
+  
+}
+
+gpd_hazard_ninety <- hazard_func(
+  beta = beta_ninety.hat,
+  shape = shape_ninety.hat,
+  x = exceed_ninety
+)
+
+gpd_hazard_ninetyfive <- hazard_func(
+  beta = beta_ninetyfive.hat,
+  shape = shape_ninetyfive.hat,
+  x = exceed_ninetyfive
+)
+
+x90 <- seq(0, max(exceed_ninety), length.out = 500)
+x95 <- seq(0, max(exceed_ninetyfive), length.out = 500)
+
+plot(x90, hazard_func(beta_ninety.hat, shape_ninety.hat, x90),
+     type = "l",
+     main = "Theoretical GPD Hazard Rate (90% threshold)",
+     xlab = "Exceedance",
+     ylab = "Hazard rate")
+
+plot(x95, hazard_func(beta_ninetyfive.hat, shape_ninetyfive.hat, x95),
+     type = "l",
+     main = "Theoretical GPD Hazard Rate (95% threshold)",
+     xlab = "Exceedance",
+     ylab = "Hazard rate")
+
+```
